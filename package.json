@@ -11,6 +11,7 @@
     "test:sheets": "node scripts/test-google-sheets.mjs",
     "test:supabase": "node scripts/test-supabase.mjs",
     "test:schema": "node scripts/test-schema.mjs",
+    "test:local": "node scripts/test-local.mjs",
     "seed:org": "node scripts/seed-org.mjs",
     "postinstall": "node scripts/generate-icons.mjs"
   },

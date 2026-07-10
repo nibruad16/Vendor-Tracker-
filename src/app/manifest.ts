@@ -2,15 +2,15 @@ import type { MetadataRoute } from "next";
 
 export default function manifest(): MetadataRoute.Manifest {
   return {
-    name: "Bayntech Vendor Tracker",
-    short_name: "Vendor Tracker",
+    name: "BAYN Vendor Tracker",
+    short_name: "BAYN Tracker",
     description: "Track field sales visits offline and sync when online",
     start_url: "/dashboard",
     scope: "/",
     display: "standalone",
     orientation: "portrait",
-    background_color: "#f8fafc",
-    theme_color: "#0f172a",
+    background_color: "#f4f7fa",
+    theme_color: "#08213f",
     categories: ["business", "productivity"],
     icons: [
       {

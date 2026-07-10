@@ -9,7 +9,7 @@ const variants = {
   primary:
     "bg-primary text-white hover:bg-[var(--primary-hover)] disabled:opacity-60",
   secondary:
-    "bg-white text-foreground border border-border hover:bg-slate-50 disabled:opacity-60",
+    "bg-card text-foreground border border-border hover:bg-[var(--bayn-green-light)] disabled:opacity-60",
   danger:
     "bg-danger text-white hover:bg-red-700 disabled:opacity-60",
 };

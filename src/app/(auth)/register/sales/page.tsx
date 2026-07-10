@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
+import { BrandMark } from "@/components/BrandMark";
 import { Button } from "@/components/ui/Button";
 import { Input } from "@/components/ui/Input";
 import { Card } from "@/components/ui/Card";
@@ -45,10 +46,15 @@ export default function RegisterSalesPage() {
 
   return (
     <>
-      <div className="mb-6 text-center">
-        <p className="text-xs font-semibold uppercase tracking-wide text-primary">Sales</p>
-        <h1 className="text-2xl font-bold">Register as sales rep</h1>
-        <p className="mt-1 text-sm text-muted">Enter your director&apos;s team code</p>
+      <div className="mb-6 space-y-4 text-center">
+        <div className="rounded-2xl bg-accent px-5 py-4 shadow-sm">
+          <BrandMark size="md" onDark />
+        </div>
+        <div>
+          <p className="text-xs font-semibold uppercase tracking-wide text-primary">Sales</p>
+          <h1 className="text-2xl font-bold text-accent">Register as sales rep</h1>
+          <p className="mt-1 text-sm text-muted">Enter your director&apos;s team code</p>
+        </div>
       </div>
 
       <Card>

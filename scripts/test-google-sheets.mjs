@@ -68,10 +68,41 @@ function getCredentials() {
   return JSON.parse(raw);
 }
 
+function parseSpreadsheetId(value) {
+  if (!value?.trim()) return null;
+
+  const trimmed = value.trim();
+  const fromUrl = trimmed.match(/\/spreadsheets\/d\/([a-zA-Z0-9-_]+)/);
+  if (fromUrl?.[1]) return fromUrl[1];
+
+  return trimmed;
+}
+
+async function ensureSheetTab(sheets, spreadsheetId, tab) {
+  const meta = await sheets.spreadsheets.get({
+    spreadsheetId,
+    fields: "sheets.properties.title",
+  });
+
+  const titles =
+    meta.data.sheets?.map((sheet) => sheet.properties?.title).filter(Boolean) ?? [];
+
+  if (titles.includes(tab)) return;
+
+  await sheets.spreadsheets.batchUpdate({
+    spreadsheetId,
+    requestBody: {
+      requests: [{ addSheet: { properties: { title: tab } } }],
+    },
+  });
+
+  console.log(`Created tab "${tab}".`);
+}
+
 async function main() {
   loadEnvFile(path.join(process.cwd(), ".env.local"));
 
-  const spreadsheetId = process.env.GOOGLE_SHEETS_ID?.trim();
+  const spreadsheetId = parseSpreadsheetId(process.env.GOOGLE_SHEETS_ID);
   const tab = process.env.GOOGLE_SHEETS_TAB?.trim() || "Visits";
 
   console.log("Google Sheets connection test\n");
@@ -95,6 +126,8 @@ async function main() {
   });
 
   const sheets = google.sheets({ version: "v4", auth });
+
+  await ensureSheetTab(sheets, spreadsheetId, tab);
 
   const testRow = [
     "test-" + Date.now(),

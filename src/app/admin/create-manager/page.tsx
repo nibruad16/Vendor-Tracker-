@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { BrandMark } from "@/components/BrandMark";
 import { Button } from "@/components/ui/Button";
 import { Input } from "@/components/ui/Input";
 import { Card } from "@/components/ui/Card";
@@ -45,12 +46,17 @@ export default function CreateManagerPage() {
   return (
     <div className="flex min-h-screen items-center justify-center bg-background px-4 py-8">
       <div className="w-full max-w-md space-y-4">
-        <div className="text-center">
-          <p className="text-xs font-semibold uppercase tracking-wide text-primary">Admin</p>
-          <h1 className="text-2xl font-bold">Create manager</h1>
-          <p className="mt-1 text-sm text-muted">
-            Protected page — only you should know the admin secret.
-          </p>
+        <div className="space-y-4 text-center">
+          <div className="rounded-2xl bg-accent px-5 py-4 shadow-sm">
+            <BrandMark size="md" onDark />
+          </div>
+          <div>
+            <p className="text-xs font-semibold uppercase tracking-wide text-primary">Admin</p>
+            <h1 className="text-2xl font-bold text-accent">Create manager</h1>
+            <p className="mt-1 text-sm text-muted">
+              Protected page — only you should know the admin secret.
+            </p>
+          </div>
         </div>
 
         <Card>

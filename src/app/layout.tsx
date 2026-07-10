@@ -13,13 +13,13 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "Vendor Tracker",
-  description: "Bayntech field sales visit tracker with offline support",
-  applicationName: "Vendor Tracker",
+  title: "BAYN Vendor Tracker",
+  description: "BAYN field sales visit tracker with offline support",
+  applicationName: "BAYN Vendor Tracker",
   appleWebApp: {
     capable: true,
     statusBarStyle: "default",
-    title: "Vendor Tracker",
+    title: "BAYN Vendor Tracker",
   },
   formatDetection: {
     telephone: false,
@@ -27,7 +27,7 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: "#0f172a",
+  themeColor: "#08213f",
   width: "device-width",
   initialScale: 1,
   maximumScale: 1,

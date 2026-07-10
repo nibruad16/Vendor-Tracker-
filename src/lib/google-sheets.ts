@@ -41,9 +41,18 @@ function getSheetTabName(): string {
   return process.env.GOOGLE_SHEETS_TAB?.trim() || "Visits";
 }
 
+function parseSpreadsheetId(value: string | undefined | null): string | null {
+  if (!value?.trim()) return null;
+
+  const trimmed = value.trim();
+  const fromUrl = trimmed.match(/\/spreadsheets\/d\/([a-zA-Z0-9-_]+)/);
+  if (fromUrl?.[1]) return fromUrl[1];
+
+  return trimmed;
+}
+
 function getSpreadsheetId(): string | null {
-  const id = process.env.GOOGLE_SHEETS_ID?.trim();
-  return id || null;
+  return parseSpreadsheetId(process.env.GOOGLE_SHEETS_ID);
 }
 
 function getCredentials(): ServiceAccountCredentials | null {
@@ -95,6 +104,31 @@ async function getSheetsClient() {
   return sheetsApi;
 }
 
+async function ensureSheetTab(): Promise<void> {
+  const spreadsheetId = getSpreadsheetId();
+  if (!spreadsheetId) return;
+
+  const sheets = await getSheetsClient();
+  const tab = getSheetTabName();
+
+  const meta = await sheets.spreadsheets.get({
+    spreadsheetId,
+    fields: "sheets.properties.title",
+  });
+
+  const titles =
+    meta.data.sheets?.map((sheet) => sheet.properties?.title).filter(Boolean) ?? [];
+
+  if (titles.includes(tab)) return;
+
+  await sheets.spreadsheets.batchUpdate({
+    spreadsheetId,
+    requestBody: {
+      requests: [{ addSheet: { properties: { title: tab } } }],
+    },
+  });
+}
+
 async function ensureSheetHeaders(): Promise<void> {
   if (headersReady) return;
 
@@ -103,6 +137,9 @@ async function ensureSheetHeaders(): Promise<void> {
 
   const sheets = await getSheetsClient();
   const tab = getSheetTabName();
+
+  await ensureSheetTab();
+
   const headerRange = `${tab}!A1:Q1`;
 
   const existing = await sheets.spreadsheets.values.get({

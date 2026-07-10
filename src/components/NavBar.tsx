@@ -20,7 +20,7 @@ export function NavBar({ user }: { user: SessionUser }) {
               href={link.href}
               className={`flex min-w-0 flex-1 flex-col items-center gap-1 rounded-xl px-2 py-2 text-xs font-medium transition-colors ${
                 active ? "text-primary" : "text-muted"
-              }`}
+              } ${active ? "bg-[var(--bayn-green-light)]" : ""}`}
             >
               <span className="text-lg" aria-hidden>
                 {link.icon}

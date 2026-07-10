@@ -3,8 +3,8 @@ import { mkdir, writeFile } from "node:fs/promises";
 import path from "node:path";
 
 const sizes = [192, 512];
-const background = { r: 15, g: 23, b: 42, a: 255 };
-const accent = { r: 37, g: 99, b: 235, a: 255 };
+const background = { r: 8, g: 33, b: 63, a: 255 };
+const accent = { r: 0, g: 104, b: 56, a: 255 };
 
 function drawIcon(size) {
   const png = new PNG({ width: size, height: size });

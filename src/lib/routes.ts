@@ -1,6 +1,7 @@
 import type { UserRole } from "@/lib/types";
 
 export function getDashboardPath(role: UserRole): string {
+  void role;
   return "/dashboard";
 }
 
