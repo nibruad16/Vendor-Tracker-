@@ -1,0 +1,117 @@
+import { createAdminClient } from "@/lib/supabase/admin";
+import { mapDbUser } from "@/lib/supabase/mappers";
+import type { DbUser, SessionUser, User, UserRole } from "@/lib/types";
+
+export function toSessionUser(user: User): SessionUser {
+  return {
+    id: user.id,
+    role: user.role,
+    phone: user.phone,
+    name: user.name,
+    uniqueCode: user.uniqueCode,
+  };
+}
+
+export async function findUserByPhone(phone: string): Promise<User | null> {
+  const supabase = createAdminClient();
+  const { data, error } = await supabase
+    .from("users")
+    .select("*")
+    .eq("phone", phone)
+    .maybeSingle();
+
+  if (error) throw error;
+  return data ? mapDbUser(data as DbUser) : null;
+}
+
+export async function findUserById(id: string): Promise<User | null> {
+  const supabase = createAdminClient();
+  const { data, error } = await supabase
+    .from("users")
+    .select("*")
+    .eq("id", id)
+    .maybeSingle();
+
+  if (error) throw error;
+  return data ? mapDbUser(data as DbUser) : null;
+}
+
+export async function findUserByUniqueCode(code: string): Promise<User | null> {
+  const supabase = createAdminClient();
+  const { data, error } = await supabase
+    .from("users")
+    .select("*")
+    .eq("unique_code", code.toUpperCase())
+    .maybeSingle();
+
+  if (error) throw error;
+  return data ? mapDbUser(data as DbUser) : null;
+}
+
+export async function createUser(input: {
+  role: UserRole;
+  name: string;
+  phone: string;
+  passwordHash: string;
+  uniqueCode?: string | null;
+  managerId?: string | null;
+  directorId?: string | null;
+}): Promise<User> {
+  const supabase = createAdminClient();
+  const row = {
+    role: input.role,
+    name: input.name,
+    phone: input.phone,
+    password_hash: input.passwordHash,
+    unique_code: input.uniqueCode ?? null,
+    manager_id: input.managerId ?? null,
+    director_id: input.directorId ?? null,
+  };
+
+  const { data, error } = await supabase
+    .from("users")
+    .insert(row)
+    .select("*")
+    .single();
+
+  if (error) throw error;
+  return mapDbUser(data as DbUser);
+}
+
+export async function updateUser(
+  id: string,
+  input: { name: string; phone: string; passwordHash?: string },
+): Promise<User | null> {
+  const supabase = createAdminClient();
+  const updates: Record<string, string> = {
+    name: input.name,
+    phone: input.phone,
+  };
+
+  if (input.passwordHash) {
+    updates.password_hash = input.passwordHash;
+  }
+
+  const { data, error } = await supabase
+    .from("users")
+    .update(updates)
+    .eq("id", id)
+    .select("*")
+    .maybeSingle();
+
+  if (error) throw error;
+  return data ? mapDbUser(data as DbUser) : null;
+}
+
+export async function listSalesByDirector(directorId: string): Promise<User[]> {
+  const supabase = createAdminClient();
+  const { data, error } = await supabase
+    .from("users")
+    .select("*")
+    .eq("role", "sales")
+    .eq("director_id", directorId)
+    .order("created_at", { ascending: false });
+
+  if (error) throw error;
+  return (data as DbUser[]).map(mapDbUser);
+}
