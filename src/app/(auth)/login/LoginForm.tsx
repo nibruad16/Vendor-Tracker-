@@ -39,7 +39,7 @@ export default function LoginForm() {
       return;
     }
 
-    router.push(next);
+    router.push(data.user?.role ? "/dashboard" : next);
     router.refresh();
   }
 

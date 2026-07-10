@@ -21,7 +21,7 @@ export default async function AppLayout({
         <main className="mx-auto min-h-screen max-w-lg px-4 pb-28 pt-4 safe-bottom">
           {children}
         </main>
-        <NavBar />
+        <NavBar user={user} />
       </div>
     </SyncProvider>
   );

@@ -21,7 +21,7 @@ const statusLabels: Record<string, string> = {
   "no-decision-maker": "No decision maker",
 };
 
-export function DashboardClient({
+export function SalesDashboardClient({
   userName,
   stats,
   todayCount,
@@ -48,7 +48,7 @@ export function DashboardClient({
   return (
     <div className="space-y-4">
       <header className="space-y-1">
-        <p className="text-sm text-muted">Welcome back</p>
+        <p className="text-sm text-muted">Sales dashboard</p>
         <h1 className="text-2xl font-bold">{userName}</h1>
       </header>
 
@@ -91,9 +91,6 @@ export function DashboardClient({
                     {statusLabels[visit.status] ?? visit.status}
                   </span>
                 </div>
-                <p className="mt-1 text-xs text-muted">
-                  {new Date(visit.visitedAt).toLocaleString()}
-                </p>
               </li>
             ))}
           </ul>

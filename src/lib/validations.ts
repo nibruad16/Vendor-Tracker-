@@ -59,3 +59,10 @@ export const visitSchema = z.object({
 export const syncVisitsSchema = z.object({
   visits: z.array(visitSchema.extend({ id: z.string().uuid() })).min(1).max(50),
 });
+
+export const createManagerSchema = z.object({
+  adminSecret: z.string().min(1, "Admin secret is required"),
+  name: z.string().trim().min(2).max(80),
+  phone: z.string().trim().regex(phoneRegex),
+  password: z.string().min(6).max(72),
+});

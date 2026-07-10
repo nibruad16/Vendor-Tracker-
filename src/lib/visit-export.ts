@@ -18,7 +18,7 @@ export async function exportVisitToGoogleSheets(
     return { ok: true, skipped: true };
   }
 
-  const visit = getVisitById(visitId);
+  const visit = await getVisitById(visitId);
   if (!visit) {
     return { ok: false, error: "Visit not found" };
   }
@@ -32,9 +32,14 @@ export async function exportVisitToGoogleSheets(
     return { ok: false, error: "Rep not found" };
   }
 
+  const [director, manager] = await Promise.all([
+    visit.directorId ? findUserById(visit.directorId) : Promise.resolve(null),
+    visit.managerId ? findUserById(visit.managerId) : Promise.resolve(null),
+  ]);
+
   try {
-    await appendVisitToGoogleSheet(visit, rep);
-    markVisitSheetSynced(visitId);
+    await appendVisitToGoogleSheet(visit, { rep, director, manager });
+    await markVisitSheetSynced(visitId);
     return { ok: true };
   } catch (error) {
     console.error("Google Sheets export failed:", error);

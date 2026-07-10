@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { randomUUID } from "node:crypto";
+import { findUserById } from "@/lib/supabase/users";
 import { insertVisit } from "@/lib/visits";
 import { getSessionUser } from "@/lib/session";
 import { exportVisitToGoogleSheets } from "@/lib/visit-export";
@@ -24,6 +25,7 @@ export async function POST(request: Request) {
       );
     }
 
+    const rep = await findUserById(user.id);
     const syncedIds: string[] = [];
     const sheetFailures: string[] = [];
     const now = new Date().toISOString();
@@ -31,11 +33,11 @@ export async function POST(request: Request) {
     for (const visit of parsed.data.visits) {
       const visitId = visit.id ?? randomUUID();
 
-      insertVisit({
+      await insertVisit({
         id: visitId,
         repId: user.id,
-        directorId: null,
-        managerId: null,
+        directorId: rep?.directorId ?? null,
+        managerId: rep?.managerId ?? null,
         businessName: visit.businessName,
         sector: visit.sector,
         area: visit.area,

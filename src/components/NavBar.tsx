@@ -2,15 +2,12 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { getNavItems } from "@/lib/routes";
+import type { SessionUser } from "@/lib/types";
 
-const links = [
-  { href: "/dashboard", label: "Dashboard", icon: "📊" },
-  { href: "/form", label: "Log visit", icon: "📝" },
-  { href: "/profile", label: "Profile", icon: "👤" },
-];
-
-export function NavBar() {
+export function NavBar({ user }: { user: SessionUser }) {
   const pathname = usePathname();
+  const links = getNavItems(user.role);
 
   return (
     <nav className="fixed bottom-0 left-0 right-0 z-50 border-t border-border bg-white/95 backdrop-blur safe-bottom">

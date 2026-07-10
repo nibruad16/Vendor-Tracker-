@@ -2,6 +2,26 @@ import fs from "node:fs";
 import path from "node:path";
 import { google } from "googleapis";
 
+const SHEET_HEADERS = [
+  "Visit ID",
+  "Manager Name",
+  "Manager Code",
+  "Director Name",
+  "Director Code",
+  "Rep Name",
+  "Rep Phone",
+  "Business Name",
+  "Sector",
+  "Area",
+  "Contact Name",
+  "Vendor Phone",
+  "Website",
+  "Status",
+  "Notes",
+  "Visited At",
+  "Created At",
+];
+
 function loadEnvFile(filePath) {
   if (!fs.existsSync(filePath)) return;
 
@@ -78,6 +98,10 @@ async function main() {
 
   const testRow = [
     "test-" + Date.now(),
+    "Test Manager",
+    "MGR-TEST01",
+    "Test Director",
+    "DIR-TEST01",
     "Test Rep",
     "0900000000",
     "Test Hotel",
@@ -92,43 +116,31 @@ async function main() {
     new Date().toISOString(),
   ];
 
-  const headerRange = `${tab}!A1:M1`;
+  const headerRange = `${tab}!A1:Q1`;
   const existing = await sheets.spreadsheets.values.get({
     spreadsheetId,
     range: headerRange,
   });
 
-  if (!existing.data.values?.length) {
+  const firstRow = existing.data.values?.[0] ?? [];
+  const hasCurrentHeaders =
+    firstRow[0] === SHEET_HEADERS[0] && firstRow[1] === SHEET_HEADERS[1];
+
+  if (!hasCurrentHeaders) {
     await sheets.spreadsheets.values.update({
       spreadsheetId,
       range: headerRange,
       valueInputOption: "RAW",
       requestBody: {
-        values: [
-          [
-            "Visit ID",
-            "Rep Name",
-            "Rep Phone",
-            "Business Name",
-            "Sector",
-            "Area",
-            "Contact Name",
-            "Vendor Phone",
-            "Website",
-            "Status",
-            "Notes",
-            "Visited At",
-            "Created At",
-          ],
-        ],
+        values: [SHEET_HEADERS],
       },
     });
-    console.log("Created header row.");
+    console.log("Created/updated header row.");
   }
 
   await sheets.spreadsheets.values.append({
     spreadsheetId,
-    range: `${tab}!A:M`,
+    range: `${tab}!A:Q`,
     valueInputOption: "RAW",
     insertDataOption: "INSERT_ROWS",
     requestBody: {
@@ -137,7 +149,7 @@ async function main() {
   });
 
   console.log("\nSuccess! A test row was added to your Google Sheet.");
-  console.log("Open your sheet and check the Visits tab.");
+  console.log("Columns include Manager, Director, and Rep details.");
 }
 
 main().catch((error) => {
@@ -149,9 +161,9 @@ main().catch((error) => {
   }
 
   console.error("\nChecklist:");
-  console.error("1. JSON key saved to credentials/google-service-account.json");
+  console.error("1. JSON key saved or GOOGLE_SERVICE_ACCOUNT_JSON set");
   console.error("2. GOOGLE_SHEETS_ID set in .env.local");
-  console.error("3. Sheet shared with vendor-traker@gen-lang-client-0843628503.iam.gserviceaccount.com as Editor");
+  console.error("3. Sheet shared with your service account email as Editor");
   console.error("4. Tab named 'Visits' exists in the sheet");
   process.exit(1);
 });

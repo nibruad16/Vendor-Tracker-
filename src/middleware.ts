@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import type { NextRequest } from "next/server";
+import { canAccessForm, getDashboardPath } from "@/lib/routes";
 import { SESSION_COOKIE, verifySessionToken } from "@/lib/session-token";
 
 const protectedPaths = ["/dashboard", "/form", "/profile"];
@@ -19,13 +20,17 @@ export async function middleware(request: NextRequest) {
     return NextResponse.redirect(loginUrl);
   }
 
+  if (pathname.startsWith("/form") && user && !canAccessForm(user.role)) {
+    return NextResponse.redirect(new URL(getDashboardPath(user.role), request.url));
+  }
+
   if (isAuthPage && user) {
-    return NextResponse.redirect(new URL("/dashboard", request.url));
+    return NextResponse.redirect(new URL(getDashboardPath(user.role), request.url));
   }
 
   if (pathname === "/") {
     return NextResponse.redirect(
-      new URL(user ? "/dashboard" : "/login", request.url),
+      new URL(user ? getDashboardPath(user.role) : "/login", request.url),
     );
   }
 
@@ -33,5 +38,12 @@ export async function middleware(request: NextRequest) {
 }
 
 export const config = {
-  matcher: ["/", "/login", "/register", "/dashboard/:path*", "/form/:path*", "/profile/:path*"],
+  matcher: [
+    "/",
+    "/login",
+    "/register/:path*",
+    "/dashboard/:path*",
+    "/form/:path*",
+    "/profile/:path*",
+  ],
 };

@@ -1,0 +1,88 @@
+"use client";
+
+import Link from "next/link";
+import { useRouter } from "next/navigation";
+import { useState } from "react";
+import { Button } from "@/components/ui/Button";
+import { Input } from "@/components/ui/Input";
+import { Card } from "@/components/ui/Card";
+
+export default function RegisterSalesPage() {
+  const router = useRouter();
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+
+  async function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    setLoading(true);
+    setError(null);
+
+    const form = new FormData(event.currentTarget);
+
+    const response = await fetch("/api/auth/register", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        role: "sales",
+        name: String(form.get("name") ?? "").trim(),
+        phone: String(form.get("phone") ?? "").trim(),
+        password: String(form.get("password") ?? ""),
+        directorCode: String(form.get("directorCode") ?? "").trim().toUpperCase(),
+      }),
+    });
+
+    const data = await response.json();
+
+    if (!response.ok) {
+      setError(typeof data.error === "string" ? data.error : "Registration failed");
+      setLoading(false);
+      return;
+    }
+
+    router.push("/dashboard");
+    router.refresh();
+  }
+
+  return (
+    <>
+      <div className="mb-6 text-center">
+        <p className="text-xs font-semibold uppercase tracking-wide text-primary">Sales</p>
+        <h1 className="text-2xl font-bold">Register as sales rep</h1>
+        <p className="mt-1 text-sm text-muted">Enter your director&apos;s team code</p>
+      </div>
+
+      <Card>
+        <form onSubmit={handleSubmit} className="space-y-4">
+          <Input name="name" label="Full name" required />
+          <Input name="phone" label="Phone number" type="tel" required />
+          <Input name="password" label="Password" type="password" required minLength={6} />
+          <Input
+            name="directorCode"
+            label="Director code"
+            required
+            placeholder="DIR-ABC123"
+            className="uppercase"
+          />
+
+          {error ? (
+            <p className="rounded-xl bg-red-50 px-3 py-2 text-sm text-danger">{error}</p>
+          ) : null}
+
+          <Button type="submit" fullWidth disabled={loading}>
+            {loading ? "Creating account..." : "Register"}
+          </Button>
+        </form>
+      </Card>
+
+      <p className="mt-4 text-center text-sm text-muted">
+        <Link href="/register" className="font-semibold text-primary">
+          Back
+        </Link>
+        {" · "}
+        <Link href="/login" className="font-semibold text-primary">
+          Log in
+        </Link>
+      </p>
+    </>
+  );
+}

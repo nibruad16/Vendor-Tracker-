@@ -7,7 +7,11 @@ export default async function FormPage() {
   const user = await getSessionUser();
   if (!user) redirect("/login");
 
-  const visits = getVisitsByRep(user.id, 50);
+  if (user.role !== "sales") {
+    redirect("/dashboard");
+  }
+
+  const visits = await getVisitsByRep(user.id, 50);
 
   return <FormPageClient repId={user.id} visits={visits} />;
 }

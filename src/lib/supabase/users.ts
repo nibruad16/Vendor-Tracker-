@@ -115,3 +115,40 @@ export async function listSalesByDirector(directorId: string): Promise<User[]> {
   if (error) throw error;
   return (data as DbUser[]).map(mapDbUser);
 }
+
+export async function listDirectorsByManager(managerId: string): Promise<User[]> {
+  const supabase = createAdminClient();
+  const { data, error } = await supabase
+    .from("users")
+    .select("*")
+    .eq("role", "director")
+    .eq("manager_id", managerId)
+    .order("created_at", { ascending: false });
+
+  if (error) throw error;
+  return (data as DbUser[]).map(mapDbUser);
+}
+
+export async function countSalesByDirector(directorId: string): Promise<number> {
+  const supabase = createAdminClient();
+  const { count, error } = await supabase
+    .from("users")
+    .select("*", { count: "exact", head: true })
+    .eq("role", "sales")
+    .eq("director_id", directorId);
+
+  if (error) throw error;
+  return count ?? 0;
+}
+
+export async function countDirectorsByManager(managerId: string): Promise<number> {
+  const supabase = createAdminClient();
+  const { count, error } = await supabase
+    .from("users")
+    .select("*", { count: "exact", head: true })
+    .eq("role", "director")
+    .eq("manager_id", managerId);
+
+  if (error) throw error;
+  return count ?? 0;
+}

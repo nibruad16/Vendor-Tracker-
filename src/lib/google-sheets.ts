@@ -3,8 +3,12 @@ import path from "node:path";
 import { google } from "googleapis";
 import type { User, Visit } from "./types";
 
-const SHEET_HEADERS = [
+export const SHEET_HEADERS = [
   "Visit ID",
+  "Manager Name",
+  "Manager Code",
+  "Director Name",
+  "Director Code",
   "Rep Name",
   "Rep Phone",
   "Business Name",
@@ -18,6 +22,12 @@ const SHEET_HEADERS = [
   "Visited At",
   "Created At",
 ];
+
+export type SheetExportContext = {
+  rep: User;
+  director: User | null;
+  manager: User | null;
+};
 
 type ServiceAccountCredentials = {
   client_email: string;
@@ -93,7 +103,7 @@ async function ensureSheetHeaders(): Promise<void> {
 
   const sheets = await getSheetsClient();
   const tab = getSheetTabName();
-  const headerRange = `${tab}!A1:M1`;
+  const headerRange = `${tab}!A1:Q1`;
 
   const existing = await sheets.spreadsheets.values.get({
     spreadsheetId,
@@ -101,9 +111,10 @@ async function ensureSheetHeaders(): Promise<void> {
   });
 
   const firstRow = existing.data.values?.[0] ?? [];
-  const hasHeaders = firstRow.length > 0 && firstRow[0] === SHEET_HEADERS[0];
+  const hasCurrentHeaders =
+    firstRow.length > 0 && firstRow[0] === SHEET_HEADERS[0] && firstRow[1] === SHEET_HEADERS[1];
 
-  if (!hasHeaders) {
+  if (!hasCurrentHeaders) {
     await sheets.spreadsheets.values.update({
       spreadsheetId,
       range: headerRange,
@@ -117,9 +128,15 @@ async function ensureSheetHeaders(): Promise<void> {
   headersReady = true;
 }
 
-function visitToRow(visit: Visit, rep: User): string[] {
+function visitToRow(visit: Visit, context: SheetExportContext): string[] {
+  const { rep, director, manager } = context;
+
   return [
     visit.id,
+    manager?.name ?? "",
+    manager?.uniqueCode ?? "",
+    director?.name ?? "",
+    director?.uniqueCode ?? "",
     rep.name,
     rep.phone,
     visit.businessName,
@@ -137,7 +154,7 @@ function visitToRow(visit: Visit, rep: User): string[] {
 
 export async function appendVisitToGoogleSheet(
   visit: Visit,
-  rep: User,
+  context: SheetExportContext,
 ): Promise<void> {
   const spreadsheetId = getSpreadsheetId();
   if (!spreadsheetId) {
@@ -151,11 +168,11 @@ export async function appendVisitToGoogleSheet(
 
   await sheets.spreadsheets.values.append({
     spreadsheetId,
-    range: `${tab}!A:M`,
+    range: `${tab}!A:Q`,
     valueInputOption: "RAW",
     insertDataOption: "INSERT_ROWS",
     requestBody: {
-      values: [visitToRow(visit, rep)],
+      values: [visitToRow(visit, context)],
     },
   });
 }

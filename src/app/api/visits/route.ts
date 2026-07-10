@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { randomUUID } from "node:crypto";
-import { getVisitStats, getVisitsByRep, insertVisit } from "@/lib/visits";
 import { findUserById } from "@/lib/supabase/users";
+import { getVisitStats, getVisitsByRep, insertVisit } from "@/lib/visits";
 import { getSessionUser } from "@/lib/session";
 import { exportVisitToGoogleSheets } from "@/lib/visit-export";
 import { visitSchema } from "@/lib/validations";
@@ -14,8 +14,8 @@ export async function GET() {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   }
 
-  const visits = getVisitsByRep(user.id);
-  const stats = getVisitStats(user.id);
+  const visits = await getVisitsByRep(user.id);
+  const stats = await getVisitStats(user.id);
 
   return NextResponse.json({ visits, stats });
 }
@@ -41,7 +41,7 @@ export async function POST(request: Request) {
     const now = new Date().toISOString();
     const rep = await findUserById(user.id);
 
-    const visit = insertVisit({
+    const visit = await insertVisit({
       id: data.id ?? randomUUID(),
       repId: user.id,
       directorId: rep?.directorId ?? null,
