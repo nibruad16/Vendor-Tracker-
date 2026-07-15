@@ -12,6 +12,7 @@ export default async function AppLayout({
 }) {
   const user = await getSessionUser();
   if (!user) redirect("/login");
+  if (user.role === "call_center") redirect("/call-center");
 
   return (
     <SyncProvider>

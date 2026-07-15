@@ -6,6 +6,7 @@ import { useState } from "react";
 import { BrandMark } from "@/components/BrandMark";
 import { Button } from "@/components/ui/Button";
 import { Input } from "@/components/ui/Input";
+import { PhoneInput } from "@/components/ui/PhoneInput";
 import { Card } from "@/components/ui/Card";
 
 export default function RegisterDirectorPage() {
@@ -65,7 +66,7 @@ export default function RegisterDirectorPage() {
       <Card>
         <form onSubmit={handleSubmit} className="space-y-4">
           <Input name="name" label="Full name" required />
-          <Input name="phone" label="Phone number" type="tel" required />
+          <PhoneInput label="Phone number" required />
           <Input name="password" label="Password" type="password" required minLength={6} />
           <Input
             name="managerCode"

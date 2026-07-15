@@ -112,14 +112,14 @@ async function main() {
     fail("Seed data", "No director found. Run: npm run seed:org");
   }
 
-  const salesPhone = "0900000099";
+  const salesPhone = "900000099";
   const salesPassword = "SalesTest123";
 
   // --- Auth: manager ---
   console.log("\nAuth");
 
   const managerLogin = await request("POST", "/api/auth/login", {
-    body: { phone: "0900000001", password: "Manager123" },
+    body: { phone: "900000001", password: "Manager123" },
   });
 
   if (!managerLogin.response.ok) {
@@ -140,7 +140,7 @@ async function main() {
 
   // --- Auth: director ---
   const directorLogin = await request("POST", "/api/auth/login", {
-    body: { phone: "0900000002", password: "Director123" },
+    body: { phone: "900000002", password: "Director123" },
   });
 
   if (!directorLogin.response.ok) {

@@ -6,6 +6,8 @@ import { useState } from "react";
 import { AuthCard } from "@/components/AuthHeader";
 import { Button } from "@/components/ui/Button";
 import { Input } from "@/components/ui/Input";
+import { PhoneInput } from "@/components/ui/PhoneInput";
+import { getDashboardPath } from "@/lib/routes";
 
 export default function LoginForm() {
   const router = useRouter();
@@ -39,21 +41,17 @@ export default function LoginForm() {
       return;
     }
 
-    router.push(data.user?.role ? "/dashboard" : next);
+    const role = data.user?.role ?? "sales";
+    const destination =
+      role === "sales" && next !== "/dashboard" ? next : getDashboardPath(role);
+    router.push(destination);
     router.refresh();
   }
 
   return (
     <AuthCard title="Vendor Tracker" subtitle="Log in with your phone and password">
       <form onSubmit={handleSubmit} className="space-y-4">
-        <Input
-          name="phone"
-          label="Phone number"
-          type="tel"
-          autoComplete="tel"
-          required
-          placeholder="0911234567"
-        />
+        <PhoneInput label="Phone number" required />
         <Input
           name="password"
           label="Password"
@@ -61,6 +59,12 @@ export default function LoginForm() {
           autoComplete="current-password"
           required
         />
+
+        <p className="text-right text-sm">
+          <Link href="/forgot-password" className="font-semibold text-primary">
+            Forgot password?
+          </Link>
+        </p>
 
         {error ? (
           <p className="rounded-xl bg-red-50 px-3 py-2 text-sm text-danger">{error}</p>

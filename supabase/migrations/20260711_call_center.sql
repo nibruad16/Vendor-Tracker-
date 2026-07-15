@@ -1,0 +1,7 @@
+-- Call center migration — MUST run in TWO separate steps in Supabase SQL Editor.
+-- PostgreSQL cannot use a new enum value in the same transaction it was added.
+--
+-- Step 1: Run 20260711_call_center_step1.sql  → click Run → wait for success
+-- Step 2: Run 20260711_call_center_step2.sql  → click Run
+--
+-- Do NOT paste both into one query.

@@ -1,4 +1,5 @@
 import { createAdminClient } from "@/lib/supabase/admin";
+import { getPhoneLookupVariants } from "@/lib/phone";
 import { mapDbUser } from "@/lib/supabase/mappers";
 import type { DbUser, SessionUser, User, UserRole } from "@/lib/types";
 
@@ -14,14 +15,20 @@ export function toSessionUser(user: User): SessionUser {
 
 export async function findUserByPhone(phone: string): Promise<User | null> {
   const supabase = createAdminClient();
-  const { data, error } = await supabase
-    .from("users")
-    .select("*")
-    .eq("phone", phone)
-    .maybeSingle();
+  const variants = getPhoneLookupVariants(phone);
 
-  if (error) throw error;
-  return data ? mapDbUser(data as DbUser) : null;
+  for (const variant of variants) {
+    const { data, error } = await supabase
+      .from("users")
+      .select("*")
+      .eq("phone", variant)
+      .maybeSingle();
+
+    if (error) throw error;
+    if (data) return mapDbUser(data as DbUser);
+  }
+
+  return null;
 }
 
 export async function findUserById(id: string): Promise<User | null> {
@@ -151,4 +158,29 @@ export async function countDirectorsByManager(managerId: string): Promise<number
 
   if (error) throw error;
   return count ?? 0;
+}
+
+export async function updateUserPassword(
+  id: string,
+  passwordHash: string,
+): Promise<void> {
+  const supabase = createAdminClient();
+  const { error } = await supabase
+    .from("users")
+    .update({ password_hash: passwordHash })
+    .eq("id", id);
+
+  if (error) throw error;
+}
+
+export async function listUsersByRole(role: UserRole): Promise<User[]> {
+  const supabase = createAdminClient();
+  const { data, error } = await supabase
+    .from("users")
+    .select("*")
+    .eq("role", role)
+    .order("created_at", { ascending: false });
+
+  if (error) throw error;
+  return (data as DbUser[]).map(mapDbUser);
 }

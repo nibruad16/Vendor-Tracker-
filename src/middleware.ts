@@ -1,23 +1,37 @@
 import { NextResponse } from "next/server";
 import type { NextRequest } from "next/server";
-import { canAccessForm, getDashboardPath } from "@/lib/routes";
+import {
+  canAccessCallCenter,
+  canAccessForm,
+  getDashboardPath,
+} from "@/lib/routes";
 import { SESSION_COOKIE, verifySessionToken } from "@/lib/session-token";
 
-const protectedPaths = ["/dashboard", "/form", "/profile"];
-const authPaths = ["/login", "/register"];
+const fieldPaths = ["/dashboard", "/form", "/profile"];
+const callCenterPaths = ["/call-center"];
+const authPaths = ["/login", "/register", "/forgot-password", "/reset-password"];
 
 export async function middleware(request: NextRequest) {
   const { pathname } = request.nextUrl;
   const token = request.cookies.get(SESSION_COOKIE)?.value;
   const user = token ? await verifySessionToken(token) : null;
 
-  const isProtected = protectedPaths.some((path) => pathname.startsWith(path));
+  const isFieldApp = fieldPaths.some((path) => pathname.startsWith(path));
+  const isCallCenterApp = callCenterPaths.some((path) => pathname.startsWith(path));
   const isAuthPage = authPaths.some((path) => pathname.startsWith(path));
 
-  if (isProtected && !user) {
+  if ((isFieldApp || isCallCenterApp) && !user) {
     const loginUrl = new URL("/login", request.url);
     loginUrl.searchParams.set("next", pathname);
     return NextResponse.redirect(loginUrl);
+  }
+
+  if (user?.role === "call_center" && isFieldApp) {
+    return NextResponse.redirect(new URL("/call-center", request.url));
+  }
+
+  if (user && !canAccessCallCenter(user.role) && isCallCenterApp) {
+    return NextResponse.redirect(new URL(getDashboardPath(user.role), request.url));
   }
 
   if (pathname.startsWith("/form") && user && !canAccessForm(user.role)) {
@@ -42,8 +56,11 @@ export const config = {
     "/",
     "/login",
     "/register/:path*",
+    "/forgot-password",
+    "/reset-password",
     "/dashboard/:path*",
     "/form/:path*",
     "/profile/:path*",
+    "/call-center/:path*",
   ],
 };

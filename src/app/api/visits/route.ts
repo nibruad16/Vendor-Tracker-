@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { randomUUID } from "node:crypto";
-import { findUserById } from "@/lib/supabase/users";
+import { createNotification } from "@/lib/supabase/notifications";
+import { findUserById, listUsersByRole } from "@/lib/supabase/users";
 import { getVisitStats, getVisitsByRep, insertVisit } from "@/lib/visits";
 import { getSessionUser } from "@/lib/session";
 import { exportVisitToGoogleSheets } from "@/lib/visit-export";
@@ -57,9 +58,30 @@ export async function POST(request: Request) {
       visitedAt: data.visitedAt ?? now,
       createdAt: now,
       sheetSyncedAt: null,
+      callStatus: "pending",
+      calledAt: null,
+      callNotes: null,
+      calledBy: null,
     });
 
     const sheetResult = await exportVisitToGoogleSheets(visit.id);
+
+    try {
+      const callCenterAgents = await listUsersByRole("call_center");
+      await Promise.all(
+        callCenterAgents.map((agent) =>
+          createNotification({
+            userId: agent.id,
+            type: "visit_for_call_center",
+            title: "New lead to call",
+            message: `${visit.businessName} in ${visit.area} — from ${rep?.name ?? "sales rep"}`,
+            metadata: { visitId: visit.id },
+          }),
+        ),
+      );
+    } catch (notifyError) {
+      console.error("Call center notification skipped:", notifyError);
+    }
 
     return NextResponse.json(
       {

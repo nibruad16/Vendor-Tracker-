@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { randomUUID } from "node:crypto";
-import { findUserById } from "@/lib/supabase/users";
+import { createNotification } from "@/lib/supabase/notifications";
+import { findUserById, listUsersByRole } from "@/lib/supabase/users";
 import { insertVisit } from "@/lib/visits";
 import { getSessionUser } from "@/lib/session";
 import { exportVisitToGoogleSheets } from "@/lib/visit-export";
@@ -29,11 +30,12 @@ export async function POST(request: Request) {
     const syncedIds: string[] = [];
     const sheetFailures: string[] = [];
     const now = new Date().toISOString();
+    const callCenterAgents = await listUsersByRole("call_center");
 
     for (const visit of parsed.data.visits) {
       const visitId = visit.id ?? randomUUID();
 
-      await insertVisit({
+      const saved = await insertVisit({
         id: visitId,
         repId: user.id,
         directorId: rep?.directorId ?? null,
@@ -50,11 +52,31 @@ export async function POST(request: Request) {
         createdAt: now,
         syncedAt: now,
         sheetSyncedAt: null,
+        callStatus: "pending",
+        calledAt: null,
+        callNotes: null,
+        calledBy: null,
       });
 
       const sheetResult = await exportVisitToGoogleSheets(visitId);
       if (!sheetResult.ok && !sheetResult.skipped) {
         sheetFailures.push(visitId);
+      }
+
+      try {
+        await Promise.all(
+          callCenterAgents.map((agent) =>
+            createNotification({
+              userId: agent.id,
+              type: "visit_for_call_center",
+              title: "New lead to call",
+              message: `${saved.businessName} in ${saved.area} — from ${rep?.name ?? "sales rep"}`,
+              metadata: { visitId: saved.id },
+            }),
+          ),
+        );
+      } catch (notifyError) {
+        console.error("Call center notification skipped:", notifyError);
       }
 
       syncedIds.push(visitId);

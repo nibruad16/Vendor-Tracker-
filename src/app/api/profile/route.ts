@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { hashPassword, verifyPassword } from "@/lib/password";
+import { phonesMatch } from "@/lib/phone";
 import {
   findUserById,
   findUserByPhone,
@@ -39,7 +40,7 @@ export async function PUT(request: Request) {
 
     const { name, phone, currentPassword, newPassword } = parsed.data;
 
-    if (phone !== sessionUser.phone) {
+    if (!phonesMatch(phone, sessionUser.phone)) {
       const phoneTaken = await findUserByPhone(phone);
       if (phoneTaken && phoneTaken.id !== sessionUser.id) {
         return NextResponse.json(

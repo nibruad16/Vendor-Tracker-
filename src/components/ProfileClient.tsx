@@ -4,6 +4,7 @@ import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { Button } from "@/components/ui/Button";
 import { Input } from "@/components/ui/Input";
+import { PhoneInput } from "@/components/ui/PhoneInput";
 import { Card } from "@/components/ui/Card";
 import type { SessionUser } from "@/lib/types";
 
@@ -56,13 +57,7 @@ export function ProfileClient({ user }: { user: SessionUser }) {
       <Card>
         <form onSubmit={handleSubmit} className="space-y-4">
           <Input name="name" label="Full name" defaultValue={user.name} required />
-          <Input
-            name="phone"
-            label="Phone number"
-            type="tel"
-            defaultValue={user.phone}
-            required
-          />
+          <PhoneInput label="Phone number" defaultPhone={user.phone} required />
           <Input
             name="currentPassword"
             label="Current password"

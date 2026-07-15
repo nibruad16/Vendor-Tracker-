@@ -1,9 +1,11 @@
 "use client";
 
+import Link from "next/link";
 import { useState } from "react";
 import { BrandMark } from "@/components/BrandMark";
 import { Button } from "@/components/ui/Button";
 import { Input } from "@/components/ui/Input";
+import { PhoneInput } from "@/components/ui/PhoneInput";
 import { Card } from "@/components/ui/Card";
 
 export default function CreateManagerPage() {
@@ -69,7 +71,7 @@ export default function CreateManagerPage() {
               placeholder="From ADMIN_SECRET in .env.local"
             />
             <Input name="name" label="Manager full name" required />
-            <Input name="phone" label="Phone number" type="tel" required />
+            <PhoneInput label="Phone number" required />
             <Input
               name="password"
               label="Password"
@@ -99,6 +101,12 @@ export default function CreateManagerPage() {
             </Button>
           </form>
         </Card>
+
+        <p className="text-center text-sm text-muted">
+          <Link href="/admin/create-call-center" className="font-semibold text-primary">
+            Create call center agent
+          </Link>
+        </p>
       </div>
     </div>
   );

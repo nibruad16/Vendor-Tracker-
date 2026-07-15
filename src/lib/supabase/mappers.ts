@@ -33,6 +33,10 @@ export function mapDbVisit(row: DbVisit): Visit {
     createdAt: row.created_at,
     syncedAt: row.synced_at,
     sheetSyncedAt: row.sheet_synced_at,
+    callStatus: row.call_status ?? "pending",
+    calledAt: row.called_at,
+    callNotes: row.call_notes,
+    calledBy: row.called_by,
   };
 }
 
@@ -68,5 +72,9 @@ export function visitToDbInsert(
     visited_at: visit.visitedAt,
     synced_at: visit.syncedAt,
     sheet_synced_at: visit.sheetSyncedAt,
+    call_status: visit.callStatus ?? "pending",
+    called_at: visit.calledAt,
+    call_notes: visit.callNotes,
+    called_by: visit.calledBy,
   };
 }

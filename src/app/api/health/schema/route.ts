@@ -3,7 +3,7 @@ import { NextResponse } from "next/server";
 
 export const runtime = "nodejs";
 
-const TABLES = ["users", "visits", "notifications"] as const;
+const TABLES = ["users", "visits", "notifications", "password_reset_codes"] as const;
 
 export async function GET() {
   if (!isSupabaseConfigured()) {
@@ -28,7 +28,7 @@ export async function GET() {
       ok: allOk,
       tables: results,
       message: allOk
-        ? "Schema ready (users, visits, notifications)"
+        ? "Schema ready (users, visits, notifications, password_reset_codes)"
         : "Run supabase/schema.sql in Supabase SQL Editor",
     });
   } catch (error) {

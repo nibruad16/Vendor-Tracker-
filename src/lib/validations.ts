@@ -1,13 +1,30 @@
 import { z } from "zod";
+import { normalizePhone, PhoneValidationError } from "@/lib/phone";
 
-const phoneRegex = /^\+?[0-9]{9,15}$/;
 const codeRegex = /^(MGR|DIR)-[A-F0-9]{6}$/i;
+
+export const ethiopianPhoneSchema = z
+  .string()
+  .trim()
+  .min(1, "Phone number is required")
+  .transform((value, ctx) => {
+    try {
+      return normalizePhone(value);
+    } catch (error) {
+      const message =
+        error instanceof PhoneValidationError
+          ? error.message
+          : "Enter a valid Ethiopian phone number";
+      ctx.addIssue({ code: z.ZodIssueCode.custom, message });
+      return z.NEVER;
+    }
+  });
 
 export const registerSchema = z.discriminatedUnion("role", [
   z.object({
     role: z.literal("sales"),
     name: z.string().trim().min(2).max(80),
-    phone: z.string().trim().regex(phoneRegex),
+    phone: ethiopianPhoneSchema,
     password: z.string().min(6).max(72),
     directorCode: z
       .string()
@@ -18,7 +35,7 @@ export const registerSchema = z.discriminatedUnion("role", [
   z.object({
     role: z.literal("director"),
     name: z.string().trim().min(2).max(80),
-    phone: z.string().trim().regex(phoneRegex),
+    phone: ethiopianPhoneSchema,
     password: z.string().min(6).max(72),
     managerCode: z
       .string()
@@ -29,18 +46,28 @@ export const registerSchema = z.discriminatedUnion("role", [
 ]);
 
 export const loginSchema = z.object({
-  phone: z
-    .string()
-    .trim()
-    .regex(phoneRegex, "Enter a valid phone number (9-15 digits)"),
+  phone: ethiopianPhoneSchema,
   password: z.string().min(1, "Password is required"),
 });
 
 export const profileSchema = z.object({
   name: z.string().trim().min(2).max(80),
-  phone: z.string().trim().regex(phoneRegex),
+  phone: ethiopianPhoneSchema,
   currentPassword: z.string().optional(),
   newPassword: z.string().min(6).max(72).optional(),
+});
+
+export const forgotPasswordSchema = z.object({
+  phone: ethiopianPhoneSchema,
+});
+
+export const resetPasswordSchema = z.object({
+  phone: ethiopianPhoneSchema,
+  code: z
+    .string()
+    .trim()
+    .regex(/^\d{6}$/, "Enter the 6-digit code from your SMS"),
+  password: z.string().min(6).max(72),
 });
 
 export const visitSchema = z.object({
@@ -63,6 +90,20 @@ export const syncVisitsSchema = z.object({
 export const createManagerSchema = z.object({
   adminSecret: z.string().min(1, "Admin secret is required"),
   name: z.string().trim().min(2).max(80),
-  phone: z.string().trim().regex(phoneRegex),
+  phone: ethiopianPhoneSchema,
   password: z.string().min(6).max(72),
+});
+
+export const createCallCenterSchema = createManagerSchema;
+
+export const updateCallStatusSchema = z.object({
+  callStatus: z.enum([
+    "pending",
+    "contacted",
+    "no_answer",
+    "callback",
+    "completed",
+    "not_interested",
+  ]),
+  callNotes: z.string().trim().max(500).optional().default(""),
 });

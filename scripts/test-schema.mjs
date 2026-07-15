@@ -21,7 +21,7 @@ function loadEnvFile(filePath) {
   }
 }
 
-const REQUIRED_TABLES = ["users", "visits", "notifications"];
+const REQUIRED_TABLES = ["users", "visits", "notifications", "password_reset_codes"];
 
 async function main() {
   loadEnvFile(path.join(process.cwd(), ".env.local"));

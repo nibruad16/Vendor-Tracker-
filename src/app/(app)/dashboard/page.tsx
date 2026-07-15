@@ -27,6 +27,7 @@ import { redirect } from "next/navigation";
 export default async function DashboardPage() {
   const session = await getSessionUser();
   if (!session) redirect("/login");
+  if (session.role === "call_center") redirect("/call-center");
 
   const user = await findUserById(session.id);
   if (!user) redirect("/login");

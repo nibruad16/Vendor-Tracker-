@@ -44,6 +44,10 @@ export async function insertVisit(
     created_at: visit.createdAt ?? now,
     synced_at: visit.syncedAt ?? now,
     sheet_synced_at: visit.sheetSyncedAt ?? null,
+    call_status: visit.callStatus ?? "pending",
+    called_at: visit.calledAt ?? null,
+    call_notes: visit.callNotes ?? null,
+    called_by: visit.calledBy ?? null,
   };
 
   const { data, error } = await supabase
@@ -207,4 +211,77 @@ export async function getTodayVisitCountForManager(
 
   if (error) throw error;
   return count ?? 0;
+}
+
+export async function getVisitsForCallCenter(
+  filter: "pending" | "callback" | "all" | "completed" = "pending",
+  limit = 100,
+): Promise<Visit[]> {
+  const supabase = createAdminClient();
+  let query = supabase
+    .from("visits")
+    .select("*")
+    .order("created_at", { ascending: false })
+    .limit(limit);
+
+  if (filter === "pending") {
+    query = query.eq("call_status", "pending");
+  } else if (filter === "callback") {
+    query = query.eq("call_status", "callback");
+  } else if (filter === "completed") {
+    query = query.in("call_status", ["completed", "not_interested", "contacted"]);
+  }
+
+  const { data, error } = await query;
+  if (error) throw error;
+  return (data as DbVisit[]).map(mapDbVisit);
+}
+
+export async function getCallCenterStats(): Promise<import("@/lib/types").CallCenterStats> {
+  const supabase = createAdminClient();
+  const today = new Date().toISOString().slice(0, 10);
+
+  const { data, error } = await supabase.from("visits").select("call_status, called_at");
+  if (error) throw error;
+
+  const rows = (data ?? []) as { call_status: string; called_at: string | null }[];
+
+  return {
+    total: rows.length,
+    pending: rows.filter((r) => r.call_status === "pending").length,
+    callback: rows.filter((r) => r.call_status === "callback").length,
+    completed: rows.filter((r) =>
+      ["completed", "not_interested", "contacted"].includes(r.call_status),
+    ).length,
+    contactedToday: rows.filter(
+      (r) => r.called_at && r.called_at.startsWith(today) && r.call_status !== "pending",
+    ).length,
+  };
+}
+
+export async function updateVisitCallStatus(
+  visitId: string,
+  input: {
+    callStatus: import("@/lib/types").CallStatus;
+    callNotes?: string | null;
+    calledBy: string;
+  },
+): Promise<Visit | null> {
+  const supabase = createAdminClient();
+  const now = new Date().toISOString();
+
+  const { data, error } = await supabase
+    .from("visits")
+    .update({
+      call_status: input.callStatus,
+      call_notes: input.callNotes ?? null,
+      called_by: input.calledBy,
+      called_at: now,
+    })
+    .eq("id", visitId)
+    .select("*")
+    .maybeSingle();
+
+  if (error) throw error;
+  return data ? mapDbVisit(data as DbVisit) : null;
 }

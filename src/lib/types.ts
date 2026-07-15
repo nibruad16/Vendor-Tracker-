@@ -1,10 +1,18 @@
-export type UserRole = "manager" | "director" | "sales";
+export type UserRole = "manager" | "director" | "sales" | "call_center";
 
 export type VisitStatus =
   | "accepted"
   | "rejected"
   | "follow-up"
   | "no-decision-maker";
+
+export type CallStatus =
+  | "pending"
+  | "contacted"
+  | "no_answer"
+  | "callback"
+  | "completed"
+  | "not_interested";
 
 export type Sector =
   | "restaurant"
@@ -16,7 +24,8 @@ export type Sector =
 export type NotificationType =
   | "sales_joined"
   | "director_joined"
-  | "visit_logged";
+  | "visit_logged"
+  | "visit_for_call_center";
 
 /** Row shape in Supabase `users` table (snake_case). */
 export interface DbUser {
@@ -50,6 +59,10 @@ export interface DbVisit {
   created_at: string;
   synced_at: string | null;
   sheet_synced_at: string | null;
+  call_status?: CallStatus;
+  called_at: string | null;
+  call_notes: string | null;
+  called_by: string | null;
 }
 
 /** Row shape in Supabase `notifications` table (snake_case). */
@@ -95,6 +108,15 @@ export interface Visit {
   createdAt: string;
   syncedAt: string | null;
   sheetSyncedAt: string | null;
+  callStatus: CallStatus;
+  calledAt: string | null;
+  callNotes: string | null;
+  calledBy: string | null;
+}
+
+export interface VisitWithRep extends Visit {
+  repName: string;
+  repPhone: string;
 }
 
 export interface SessionUser {
@@ -139,4 +161,12 @@ export interface VisitStats {
   followUp: number;
   acceptanceRate: number;
   pendingSync: number;
+}
+
+export interface CallCenterStats {
+  pending: number;
+  callback: number;
+  contactedToday: number;
+  completed: number;
+  total: number;
 }

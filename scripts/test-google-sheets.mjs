@@ -20,6 +20,9 @@ const SHEET_HEADERS = [
   "Notes",
   "Visited At",
   "Created At",
+  "Call Status",
+  "Call Notes",
+  "Called At",
 ];
 
 function loadEnvFile(filePath) {
@@ -147,9 +150,12 @@ async function main() {
     "Connection test row — you can delete this",
     new Date().toISOString(),
     new Date().toISOString(),
+    "pending",
+    "",
+    "",
   ];
 
-  const headerRange = `${tab}!A1:Q1`;
+  const headerRange = `${tab}!A1:T1`;
   const existing = await sheets.spreadsheets.values.get({
     spreadsheetId,
     range: headerRange,
@@ -173,7 +179,7 @@ async function main() {
 
   await sheets.spreadsheets.values.append({
     spreadsheetId,
-    range: `${tab}!A:Q`,
+    range: `${tab}!A:T`,
     valueInputOption: "RAW",
     insertDataOption: "INSERT_ROWS",
     requestBody: {
