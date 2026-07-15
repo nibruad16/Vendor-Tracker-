@@ -1,5 +1,6 @@
+import Link from "next/link";
 import { Card } from "@/components/ui/Card";
-import type { Notification, User, Visit, VisitStats } from "@/lib/types";
+import type { Notification, User, VisitStats } from "@/lib/types";
 
 function StatBox({ label, value }: { label: string; value: string | number }) {
   return (
@@ -14,17 +15,17 @@ export function ManagerDashboardClient({
   userName,
   uniqueCode,
   directors,
+  salesCount,
   stats,
   todayCount,
-  visits,
   notifications,
 }: {
   userName: string;
   uniqueCode: string | null;
   directors: User[];
+  salesCount: number;
   stats: VisitStats;
   todayCount: number;
-  visits: Visit[];
   notifications: Notification[];
 }) {
   return (
@@ -34,7 +35,8 @@ export function ManagerDashboardClient({
         <h1 className="text-2xl font-bold">{userName}</h1>
         {uniqueCode ? (
           <p className="text-sm text-muted">
-            Your manager code: <span className="font-mono font-semibold text-primary">{uniqueCode}</span>
+            Your manager code:{" "}
+            <span className="font-mono font-semibold text-primary">{uniqueCode}</span>
           </p>
         ) : null}
       </header>
@@ -42,11 +44,32 @@ export function ManagerDashboardClient({
       <Card title="Organization overview">
         <div className="grid grid-cols-2 gap-3">
           <StatBox label="Directors" value={directors.length} />
+          <StatBox label="Sales reps" value={salesCount} />
           <StatBox label="Visits today" value={todayCount} />
-          <StatBox label="Total visits" value={stats.total} />
           <StatBox label="Acceptance rate" value={`${stats.acceptanceRate}%`} />
         </div>
       </Card>
+
+      <div className="grid gap-3">
+        <Link href="/manager/team">
+          <Card className="transition-colors hover:border-primary">
+            <p className="font-semibold text-accent">Team performance</p>
+            <p className="mt-1 text-sm text-muted">
+              See every director and sales rep with visits, acceptance rate, and
+              follow-ups — use this to promote strong performers.
+            </p>
+          </Card>
+        </Link>
+        <Link href="/manager/insights">
+          <Card className="transition-colors hover:border-primary">
+            <p className="font-semibold text-accent">Field insights</p>
+            <p className="mt-1 text-sm text-muted">
+              Browse all registered visits: areas, sectors, statuses, and sales
+              notes to adjust marketing strategy.
+            </p>
+          </Card>
+        </Link>
+      </div>
 
       {notifications.length > 0 ? (
         <Card title="Recent alerts">
@@ -75,23 +98,6 @@ export function ManagerDashboardClient({
                 {director.uniqueCode ? (
                   <p className="font-mono text-xs text-primary">{director.uniqueCode}</p>
                 ) : null}
-              </li>
-            ))}
-          </ul>
-        )}
-      </Card>
-
-      <Card title="Recent visits (all teams)">
-        {visits.length === 0 ? (
-          <p className="text-sm text-muted">No visits logged yet.</p>
-        ) : (
-          <ul className="space-y-2 text-sm">
-            {visits.slice(0, 10).map((visit) => (
-              <li key={visit.id} className="rounded-xl border border-border px-3 py-2">
-                <p className="font-semibold">{visit.businessName}</p>
-                <p className="text-muted">
-                  {visit.sector} · {visit.area} · {visit.status}
-                </p>
               </li>
             ))}
           </ul>

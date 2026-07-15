@@ -170,3 +170,26 @@ export interface CallCenterStats {
   completed: number;
   total: number;
 }
+
+export interface PersonPerformance {
+  id: string;
+  name: string;
+  phone: string;
+  uniqueCode: string | null;
+  directorId: string | null;
+  directorName: string | null;
+  salesCount?: number;
+  stats: VisitStats;
+  todayCount: number;
+}
+
+export interface VisitInsight extends Visit {
+  repName: string;
+  repPhone: string;
+  directorName: string | null;
+}
+
+export interface InsightBreakdown {
+  label: string;
+  count: number;
+}

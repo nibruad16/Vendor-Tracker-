@@ -3,11 +3,12 @@ import type { NextRequest } from "next/server";
 import {
   canAccessCallCenter,
   canAccessForm,
+  canAccessManagerPages,
   getDashboardPath,
 } from "@/lib/routes";
 import { SESSION_COOKIE, verifySessionToken } from "@/lib/session-token";
 
-const fieldPaths = ["/dashboard", "/form", "/profile"];
+const fieldPaths = ["/dashboard", "/form", "/profile", "/manager"];
 const callCenterPaths = ["/call-center"];
 const authPaths = ["/login", "/register", "/forgot-password", "/reset-password"];
 
@@ -31,6 +32,10 @@ export async function middleware(request: NextRequest) {
   }
 
   if (user && !canAccessCallCenter(user.role) && isCallCenterApp) {
+    return NextResponse.redirect(new URL(getDashboardPath(user.role), request.url));
+  }
+
+  if (pathname.startsWith("/manager") && user && !canAccessManagerPages(user.role)) {
     return NextResponse.redirect(new URL(getDashboardPath(user.role), request.url));
   }
 
@@ -61,6 +66,7 @@ export const config = {
     "/dashboard/:path*",
     "/form/:path*",
     "/profile/:path*",
+    "/manager/:path*",
     "/call-center/:path*",
   ],
 };

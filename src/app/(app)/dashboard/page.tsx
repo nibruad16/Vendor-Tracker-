@@ -9,13 +9,13 @@ import {
   findUserById,
   listDirectorsByManager,
   listSalesByDirector,
+  listSalesByManager,
 } from "@/lib/supabase/users";
 import {
   getTodayVisitCount,
   getTodayVisitCountForDirector,
   getTodayVisitCountForManager,
   getVisitsByDirector,
-  getVisitsByManager,
   getVisitsByRep,
   getVisitStats,
   getVisitStatsForDirector,
@@ -58,12 +58,12 @@ export default async function DashboardPage() {
   }
 
   if (user.role === "manager") {
-    const [directors, stats, todayCount, visits, notifications] =
+    const [directors, sales, stats, todayCount, notifications] =
       await Promise.all([
         listDirectorsByManager(user.id),
+        listSalesByManager(user.id),
         getVisitStatsForManager(user.id),
         getTodayVisitCountForManager(user.id),
-        getVisitsByManager(user.id, 20),
         listNotifications(user.id, 10),
       ]);
 
@@ -72,9 +72,9 @@ export default async function DashboardPage() {
         userName={user.name}
         uniqueCode={user.uniqueCode}
         directors={directors}
+        salesCount={sales.length}
         stats={stats}
         todayCount={todayCount}
-        visits={visits}
         notifications={notifications}
       />
     );

@@ -136,6 +136,51 @@ export async function listDirectorsByManager(managerId: string): Promise<User[]>
   return (data as DbUser[]).map(mapDbUser);
 }
 
+export async function listSalesByManager(managerId: string): Promise<User[]> {
+  const supabase = createAdminClient();
+
+  const { data: directors, error: directorsError } = await supabase
+    .from("users")
+    .select("id")
+    .eq("role", "director")
+    .eq("manager_id", managerId);
+
+  if (directorsError) throw directorsError;
+
+  const directorIds = (directors ?? []).map((row) => row.id as string);
+
+  const { data: byManager, error: byManagerError } = await supabase
+    .from("users")
+    .select("*")
+    .eq("role", "sales")
+    .eq("manager_id", managerId)
+    .order("created_at", { ascending: false });
+
+  if (byManagerError) throw byManagerError;
+
+  let byDirector: DbUser[] = [];
+  if (directorIds.length > 0) {
+    const { data, error } = await supabase
+      .from("users")
+      .select("*")
+      .eq("role", "sales")
+      .in("director_id", directorIds)
+      .order("created_at", { ascending: false });
+
+    if (error) throw error;
+    byDirector = (data as DbUser[]) ?? [];
+  }
+
+  const merged = new Map<string, User>();
+  for (const row of [...((byManager as DbUser[]) ?? []), ...byDirector]) {
+    merged.set(row.id, mapDbUser(row));
+  }
+
+  return [...merged.values()].sort(
+    (a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime(),
+  );
+}
+
 export async function countSalesByDirector(directorId: string): Promise<number> {
   const supabase = createAdminClient();
   const { count, error } = await supabase
